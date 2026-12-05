@@ -1,0 +1,30 @@
+name: QLFS pipeline
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "requirements.txt", ".github/workflows/**"]
+  schedule:
+    - cron: "37 7 * * 2"   # every Tuesday 07:37 UTC
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: Download latest QLFS trends workbook
+        run: python src/download.py
+      - name: Build analysis tables
+        run: if [ -f src/pipeline.py ]; then python -m src.pipeline; fi
+      - name: Run tests
+        run: if [ -d tests ]; then python -m pytest -q; fi
+      - name: Commit refreshed data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || (git commit -m "Refresh QLFS data ($(cat data/raw/release.txt))" && git push)
