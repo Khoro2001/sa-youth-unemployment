@@ -1,0 +1,92 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "lineDuration",
+  "position": {
+    "x": 20,
+    "y": 112,
+    "z": 1000,
+    "width": 1240,
+    "height": 588,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "unemployed_profile_quarterly"
+                    }
+                  },
+                  "Property": "quarter"
+                }
+              },
+              "queryRef": "unemployed_profile_quarterly.quarter",
+              "nativeQueryRef": "quarter"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "unemployed_profile_quarterly"
+                    }
+                  },
+                  "Property": "Long-term Share"
+                }
+              },
+              "queryRef": "unemployed_profile_quarterly.Long-term Share",
+              "nativeQueryRef": "Long-term Share"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "unemployed_profile_quarterly"
+                    }
+                  },
+                  "Property": "New Entrant Share"
+                }
+              },
+              "queryRef": "unemployed_profile_quarterly.New Entrant Share",
+              "nativeQueryRef": "New Entrant Share"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Share of the unemployed: looking for 1 year or more, and never worked (%)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

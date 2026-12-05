@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "SAYouthUnemployment"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5a9f9607-835e-5404-8a60-b4136cd33d9e"
+  }
+}

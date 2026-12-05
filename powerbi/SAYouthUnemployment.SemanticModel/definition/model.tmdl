@@ -1,0 +1,16 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["age_quarterly", "province_quarterly", "neet_quarterly", "education_quarterly", "unemployed_profile_quarterly"]
+
+ref table age_quarterly
+ref table province_quarterly
+ref table neet_quarterly
+ref table education_quarterly
+ref table unemployed_profile_quarterly
+

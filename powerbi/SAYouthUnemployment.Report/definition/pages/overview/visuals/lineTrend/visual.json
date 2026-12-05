@@ -1,0 +1,120 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "lineTrend",
+  "position": {
+    "x": 20,
+    "y": 112,
+    "z": 4000,
+    "width": 1240,
+    "height": 320,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "age_quarterly"
+                    }
+                  },
+                  "Property": "quarter"
+                }
+              },
+              "queryRef": "age_quarterly.quarter",
+              "nativeQueryRef": "quarter"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "age_quarterly"
+                    }
+                  },
+                  "Property": "Rate 15-24"
+                }
+              },
+              "queryRef": "age_quarterly.Rate 15-24",
+              "nativeQueryRef": "Rate 15-24"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "age_quarterly"
+                    }
+                  },
+                  "Property": "Rate 25-34"
+                }
+              },
+              "queryRef": "age_quarterly.Rate 25-34",
+              "nativeQueryRef": "Rate 25-34"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "age_quarterly"
+                    }
+                  },
+                  "Property": "Rate 35-64"
+                }
+              },
+              "queryRef": "age_quarterly.Rate 35-64",
+              "nativeQueryRef": "Rate 35-64"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "age_quarterly"
+                    }
+                  },
+                  "Property": "Rate All 15-64"
+                }
+              },
+              "queryRef": "age_quarterly.Rate All 15-64",
+              "nativeQueryRef": "Rate All 15-64"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Unemployment rate by age, 2008 to today (%)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

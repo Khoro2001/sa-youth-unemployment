@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Youth Unemployment in South Africa</title>
+<meta name="description" content="Youth unemployment in South Africa by age, province, education and NEET status, from Stats SA's Quarterly Labour Force Survey.">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<style>
+  :root { --navy:#1F3A5F; --teal:#2A7F8E; --ink:#1F2933; --muted:#607080; --line:#E3E8EE; --bg:#F5F7FA; --red:#D64545; --amber:#E59A00; --green:#2E9E5B; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--navy); color:#fff; padding:22px 32px 18px; display:flex; justify-content:space-between; align-items:end; gap:10px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:24px; font-weight:600; }
+  header p { margin:6px 0 0; color:#C9D6E6; font-size:14px; }
+  header a.btn { color:#fff; border:1px solid #8FA8C6; border-radius:999px; padding:7px 14px; font-size:13px; text-decoration:none; }
+  main { max-width:1280px; margin:0 auto; padding:20px 24px 40px; }
+  .hero { background:#fff; border:1px solid var(--line); border-left:6px solid var(--red); border-radius:10px; padding:18px 22px; margin-bottom:14px; font-size:16px; line-height:1.5; }
+  .hero b { color:var(--red); }
+  .kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:16px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .kpi .label { font-size:12px; color:var(--muted); } .kpi .value { font-size:26px; font-weight:600; margin-top:4px; } .kpi .note { font-size:12px; color:var(--muted); margin-top:4px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .card h2 { margin:0 0 4px; font-size:15px; font-weight:600; color:var(--navy); }
+  .card .sub { font-size:12px; color:var(--muted); margin-bottom:10px; }
+  .chartbox { position:relative; height:300px; }
+  .toggle { display:inline-flex; gap:4px; margin-bottom:8px; } .toggle button { font:inherit; font-size:12px; padding:4px 10px; border:1px solid #C9D3DD; background:#fff; border-radius:999px; cursor:pointer; }
+  .toggle button.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+  footer { max-width:1280px; margin:0 auto; padding:0 24px 40px; font-size:13px; color:var(--muted); line-height:1.6; } footer a { color:var(--teal); }
+  #error { display:none; background:#FBE4E4; color:#9B2C2C; padding:12px 16px; border-radius:8px; margin-bottom:16px; }
+  @media (max-width:1000px) { .kpis { grid-template-columns:repeat(2,1fr); } .grid2 { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Youth Unemployment in South Africa</h1>
+  <p>Who is unemployed, where, and why, from Stats SA's Quarterly Labour Force Survey. <span id="refreshed"></span></p></div>
+  <a class="btn" href="https://github.com/Khoro2001/sa-youth-unemployment/blob/main/docs/briefing.md">Read the policy briefing →</a>
+</header>
+<main>
+  <div id="error"></div>
+  <div class="hero" id="hero"></div>
+  <section class="kpis" id="kpis"></section>
+
+  <section class="grid2">
+    <div class="card"><h2>Unemployment rate by age, 2008 to today</h2>
+      <div class="toggle" id="defToggle"><button data-d="unemployment_rate" class="active">Official</button><button data-d="expanded_unemployment_rate">Expanded (incl. discouraged)</button></div>
+      <div class="chartbox"><canvas id="cTrend"></canvas></div></div>
+    <div class="card"><h2>The younger you are, the harder it is</h2><div class="sub" id="ageSub">Unemployment rate and share of the age group with a job (absorption), latest quarter</div><div class="chartbox"><canvas id="cAge"></canvas></div></div>
+  </section>
+  <section class="grid2">
+    <div class="card"><h2>Unemployment by province and metro</h2>
+      <div class="toggle" id="areaToggle"><button data-a="Province" class="active">Provinces</button><button data-a="Metro">Metros</button></div>
+      <div class="chartbox"><canvas id="cProv"></canvas></div></div>
+    <div class="card"><h2>Young people not in employment, education or training (NEET)</h2><div class="sub">NEET rate among 15–34-year-olds by province, latest quarter (%)</div><div class="chartbox"><canvas id="cNeet"></canvas></div></div>
+  </section>
+  <section class="grid2">
+    <div class="card"><h2>Education is the strongest protection</h2><div class="sub">Unemployment rate by highest level of education, all ages, latest quarter (%)</div><div class="chartbox"><canvas id="cEdu"></canvas></div></div>
+    <div class="card"><h2>Stuck for longer</h2><div class="sub">Share of the unemployed who have been looking for a year or more, and who have never worked (%)</div><div class="chartbox"><canvas id="cLong"></canvas></div></div>
+  </section>
+  <section class="grid2">
+    <div class="card"><h2>NEET by sex and population group</h2><div class="sub">NEET rate, latest quarter (%)</div><div class="chartbox"><canvas id="cNeetGroup"></canvas></div></div>
+    <div class="card"><h2>Youth unemployment: 15–24 vs 25–34</h2><div class="sub">Unemployed young people (thousands) by quarter</div><div class="chartbox"><canvas id="cCount"></canvas></div></div>
+  </section>
+</main>
+<footer><p>Data: <a href="https://www.statssa.gov.za/?page_id=1854&PPN=P0211">Statistics South Africa, P0211 Quarterly Labour Force Survey</a> (QLFS trends workbook), downloaded and rebuilt automatically each week.
+"Youth" follows the South African definition (15–34); its rate is pooled from the 15–24 and 25–34 counts. Education rates cover all ages.
+Code: <a href="https://github.com/Khoro2001/sa-youth-unemployment">github.com/Khoro2001/sa-youth-unemployment</a>. An independent portfolio project by Khoro2001, not affiliated with Stats SA.</p></footer>
+<script>
+const BASE = new URLSearchParams(location.search).get("data") || "https://raw.githubusercontent.com/Khoro2001/sa-youth-unemployment/main/data/processed/";
+const C = { navy:"#1F3A5F", teal:"#2A7F8E", red:"#D64545", amber:"#E59A00", green:"#2E9E5B", grey:"#9AA5B1", blue:"#5B8DB8" };
+const load = n => new Promise((res, rej) => Papa.parse(BASE + n, { download:true, header:true, dynamicTyping:true, skipEmptyLines:true, complete:r => res(r.data), error:rej }));
+let age, prov, neet, edu, prof, kf, charts = {}, def = "unemployment_rate", areaType = "Province";
+const latestQ = rows => rows.reduce((m, r) => r.quarter_end > m ? r.quarter_end : m, "");
+const bar = (canvas, horizontal = true, extra = {}) => new Chart(canvas, { type:"bar", data:{ labels:[], datasets:[{ data:[] }] },
+  options:{ indexAxis: horizontal ? "y" : "x", maintainAspectRatio:false, plugins:{ legend:{ display:false } }, ...extra } });
+
+function renderTrend() {
+  const groups = [["15-24", C.red, "15–24"], ["25-34", C.amber, "25–34"], ["35-64", C.teal, "35–64"], ["15-64", C.navy, "All (15–64)"]];
+  const q = [...new Set(age.map(r => r.quarter))].sort();
+  charts.trend.data.labels = q;
+  charts.trend.data.datasets = groups.map(([g, col, lab]) => {
+    const m = Object.fromEntries(age.filter(r => r.age_group === g).map(r => [r.quarter, r[def]]));
+    return { label: lab, data: q.map(x => m[x] ?? null), borderColor: col, backgroundColor: col, pointRadius: 0, borderWidth: g === "15-64" ? 3 : 2, tension: .15, spanGaps: true };
+  });
+  charts.trend.update();
+}
+function renderProv() {
+  const q = latestQ(prov);
+  const rows = prov.filter(r => r.quarter_end === q && r.area_type === areaType).sort((a, b) => b.unemployment_rate - a.unemployment_rate);
+  const nat = prov.find(r => r.quarter_end === q && r.area_type === "National").unemployment_rate;
+  charts.prov.data.labels = rows.map(r => r.area);
+  charts.prov.data.datasets[0].data = rows.map(r => r.unemployment_rate);
+  charts.prov.data.datasets[0].backgroundColor = rows.map(r => r.unemployment_rate > nat ? C.red : C.teal);
+  charts.prov.update();
+}
+
+async function init() {
+  try {
+    [age, prov, neet, edu, prof] = await Promise.all(["age_quarterly.csv", "province_quarterly.csv", "neet_quarterly.csv", "education_quarterly.csv", "unemployed_profile_quarterly.csv"].map(load));
+    kf = await (await fetch(BASE + "key_findings.json")).json();
+  } catch (e) { error.style.display = "block"; error.textContent = "Could not load the data: " + e; return; }
+  refreshed.textContent = `Latest: ${kf.quarter}. Refreshed ${new Date(kf.refreshed_at_utc).toLocaleDateString("en-ZA", { day:"numeric", month:"long", year:"numeric" })}.`;
+  const ch = kf.youth_15_34_unemployment_rate - kf.youth_15_34_rate_year_ago;
+  hero.innerHTML = `In ${kf.quarter}, <b>${kf.youth_15_34_unemployment_rate.toFixed(1)}% of young South Africans (15–34) in the labour force were unemployed</b>
+    (${kf.unemployed_youth_15_34_millions.toFixed(1)} million people), ${ch >= 0 ? "up" : "down"} ${Math.abs(ch).toFixed(1)} points on a year earlier and almost double the
+    ${kf.adult_35_64_unemployment_rate.toFixed(1)}% rate for adults aged 35–64. Young people make up ${kf.youth_share_of_unemployed_pct.toFixed(0)}% of everyone who is unemployed.`;
+  kpis.innerHTML = [
+    ["Youth unemployment (15–34)", kf.youth_15_34_unemployment_rate.toFixed(1) + "%", `${ch >= 0 ? "▲" : "▼"} ${Math.abs(ch).toFixed(1)} pts on a year ago`],
+    ["Unemployment, 15–24", kf.youth_15_24_unemployment_rate.toFixed(1) + "%", `${kf.youth_15_24_expanded_rate.toFixed(1)}% expanded definition`],
+    ["15–24s with a job", kf.youth_15_24_absorption_rate.toFixed(1) + "%", "absorption rate"],
+    ["Youth NEET (15–34)", kf.neet_15_34_rate.toFixed(1) + "%", "not in employment, education or training"],
+    ["Unemployed 1 year or more", kf.long_term_share_pct.toFixed(1) + "%", "of all the unemployed"],
+  ].map(([l, v, n]) => `<div class="kpi"><div class="label">${l}</div><div class="value">${v}</div><div class="note">${n}</div></div>`).join("");
+
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  charts.trend = new Chart(cTrend, { type:"line", data:{ labels:[], datasets:[] }, options:{ maintainAspectRatio:false, interaction:{ mode:"index", intersect:false },
+    plugins:{ legend:{ position:"bottom" } }, scales:{ x:{ ticks:{ maxTicksLimit:10 } }, y:{ title:{ display:true, text:"%" } } } } });
+  renderTrend();
+
+  const q = latestQ(age);
+  const bands = ["15-24", "25-34", "35-44", "45-54", "55-64"];
+  const al = bands.map(b => age.find(r => r.age_group === b && r.quarter_end === q));
+  new Chart(cAge, { type:"bar", data:{ labels:bands, datasets:[
+    { label:"Unemployment rate %", data:al.map(r => r.unemployment_rate), backgroundColor:C.red },
+    { label:"Share with a job (absorption) %", data:al.map(r => r.absorption_rate), backgroundColor:C.teal } ] },
+    options:{ maintainAspectRatio:false, plugins:{ legend:{ position:"bottom" } } } });
+
+  charts.prov = bar(cProv); renderProv();
+  const nq = latestQ(neet);
+  const np = neet.filter(r => r.quarter_end === nq && r.age_band === "15-34" && r.dimension === "Province").sort((a, b) => b.neet_rate - a.neet_rate);
+  const nb = bar(cNeet); nb.data.labels = np.map(r => r.category); nb.data.datasets[0].data = np.map(r => r.neet_rate); nb.data.datasets[0].backgroundColor = C.amber; nb.update();
+
+  const eq = latestQ(edu);
+  const er = edu.filter(r => r.quarter_end === eq && r.education !== "Other").sort((a, b) => a.sort_order - b.sort_order);
+  const eb = bar(cEdu, false); const short = { "No schooling":"No schooling", "Less than primary completed":"Some primary", "Primary completed":"Primary", "Secondary not completed":"No matric", "Secondary completed":"Matric", "Tertiary":"Tertiary" }; eb.data.labels = er.map(r => short[r.education] || r.education);
+  eb.data.datasets[0].data = er.map(r => r.unemployment_rate); eb.data.datasets[0].backgroundColor = er.map(r => r.education === "Tertiary" ? C.green : C.navy); eb.update();
+
+  const pq = prof.map(r => r.quarter);
+  new Chart(cLong, { type:"line", data:{ labels:pq, datasets:[
+    { label:"Unemployed 1 year or more", data:prof.map(r => r.long_term_share_pct), borderColor:C.red, pointRadius:0, borderWidth:2 },
+    { label:"Never worked (new entrants)", data:prof.map(r => r.new_entrant_share_pct), borderColor:C.navy, pointRadius:0, borderWidth:2 } ] },
+    options:{ maintainAspectRatio:false, interaction:{ mode:"index", intersect:false }, plugins:{ legend:{ position:"bottom" } }, scales:{ x:{ ticks:{ maxTicksLimit:10 } } } } });
+
+  const ng = neet.filter(r => r.quarter_end === nq && r.age_band === "15-34" && r.dimension !== "Province");
+  const gb = bar(cNeetGroup); gb.data.labels = ng.map(r => r.category); gb.data.datasets[0].data = ng.map(r => r.neet_rate);
+  gb.data.datasets[0].backgroundColor = ng.map(r => r.dimension === "Sex" ? C.teal : C.blue); gb.update();
+
+  const yq = [...new Set(age.map(r => r.quarter))].sort();
+  const cnt = g => { const m = Object.fromEntries(age.filter(r => r.age_group === g).map(r => [r.quarter, r.unemployed_k])); return yq.map(x => m[x] ?? null); };
+  new Chart(cCount, { type:"bar", data:{ labels:yq, datasets:[
+    { label:"15–24", data:cnt("15-24"), backgroundColor:C.red }, { label:"25–34", data:cnt("25-34"), backgroundColor:C.amber } ] },
+    options:{ maintainAspectRatio:false, plugins:{ legend:{ position:"bottom" } }, scales:{ x:{ stacked:true, ticks:{ maxTicksLimit:10 } }, y:{ stacked:true } } } });
+
+  defToggle.querySelectorAll("button").forEach(b => b.onclick = () => { defToggle.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b)); def = b.dataset.d; renderTrend(); });
+  areaToggle.querySelectorAll("button").forEach(b => b.onclick = () => { areaToggle.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b)); areaType = b.dataset.a; renderProv(); });
+}
+init();
+</script>
+</body>
+</html>

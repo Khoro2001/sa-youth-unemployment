@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "SAYouthUnemployment"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "efaf5749-b14a-5862-ba5a-0dc60a979772"
+  }
+}

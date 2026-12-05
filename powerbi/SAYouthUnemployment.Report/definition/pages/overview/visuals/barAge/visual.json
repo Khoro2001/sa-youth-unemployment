@@ -1,0 +1,92 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "barAge",
+  "position": {
+    "x": 20,
+    "y": 448,
+    "z": 5000,
+    "width": 1240,
+    "height": 252,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "age_quarterly"
+                    }
+                  },
+                  "Property": "age_group"
+                }
+              },
+              "queryRef": "age_quarterly.age_group",
+              "nativeQueryRef": "age_group"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "age_quarterly"
+                    }
+                  },
+                  "Property": "Rate by Age Latest"
+                }
+              },
+              "queryRef": "age_quarterly.Rate by Age Latest",
+              "nativeQueryRef": "Rate by Age Latest"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "age_quarterly"
+                    }
+                  },
+                  "Property": "Absorption by Age Latest"
+                }
+              },
+              "queryRef": "age_quarterly.Absorption by Age Latest",
+              "nativeQueryRef": "Absorption by Age Latest"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Latest quarter: unemployment rate vs share with a job, by age (%)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

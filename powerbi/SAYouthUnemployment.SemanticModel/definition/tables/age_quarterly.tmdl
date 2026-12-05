@@ -1,0 +1,191 @@
+table age_quarterly
+	lineageTag: 769006ca-77db-5022-9121-b23306751801
+
+	measure 'Unemployment Rate' = AVERAGE ( age_quarterly[unemployment_rate] )
+		formatString: 0.0
+		lineageTag: 96835083-f215-5155-8364-3731413218b0
+
+	measure 'Expanded Rate' = AVERAGE ( age_quarterly[expanded_unemployment_rate] )
+		formatString: 0.0
+		lineageTag: a0e3d15b-1c47-5fe1-b83c-0c3fe0089a43
+
+	measure 'Absorption Rate' = AVERAGE ( age_quarterly[absorption_rate] )
+		formatString: 0.0
+		lineageTag: c7deea4b-89a3-5b7e-9e76-a153f09319b3
+
+	measure 'Rate 15-24' = CALCULATE ( [Unemployment Rate], age_quarterly[age_group] = "15-24" )
+		formatString: 0.0
+		lineageTag: c96b3144-2f5c-5986-8e6c-38ad82830fd7
+
+	measure 'Rate 25-34' = CALCULATE ( [Unemployment Rate], age_quarterly[age_group] = "25-34" )
+		formatString: 0.0
+		lineageTag: b45b4d27-6901-561f-91a2-ba7a6039f6b4
+
+	measure 'Rate 35-64' = CALCULATE ( [Unemployment Rate], age_quarterly[age_group] = "35-64" )
+		formatString: 0.0
+		lineageTag: 6f364e38-5b0a-5d46-af16-e04f483bd8ff
+
+	measure 'Rate All 15-64' = CALCULATE ( [Unemployment Rate], age_quarterly[age_group] = "15-64" )
+		formatString: 0.0
+		lineageTag: 3c31c638-fa8b-5d92-9af1-6fbc465cf7f2
+
+	measure 'Youth Rate Latest' = VAR q = CALCULATE ( MAX ( age_quarterly[quarter_end] ), ALL ( age_quarterly ) ) RETURN CALCULATE ( [Unemployment Rate], age_quarterly[quarter_end] = q, age_quarterly[age_group] = "15-34" )
+		formatString: 0.0
+		lineageTag: e24615b5-c781-5f60-8482-a567920c2842
+
+	measure 'Rate 15-24 Latest' = VAR q = CALCULATE ( MAX ( age_quarterly[quarter_end] ), ALL ( age_quarterly ) ) RETURN CALCULATE ( [Unemployment Rate], age_quarterly[quarter_end] = q, age_quarterly[age_group] = "15-24" )
+		formatString: 0.0
+		lineageTag: 2d60ab6a-3861-5dad-ab9d-2476a8e6c6ad
+
+	measure 'Absorption 15-24 Latest' = VAR q = CALCULATE ( MAX ( age_quarterly[quarter_end] ), ALL ( age_quarterly ) ) RETURN CALCULATE ( [Absorption Rate], age_quarterly[quarter_end] = q, age_quarterly[age_group] = "15-24" )
+		formatString: 0.0
+		lineageTag: da5835eb-ebcd-590e-9ea6-6d40b8d25ffa
+
+	measure 'Youth Unemployed Millions Latest' = VAR q = CALCULATE ( MAX ( age_quarterly[quarter_end] ), ALL ( age_quarterly ) ) RETURN CALCULATE ( DIVIDE ( SUM ( age_quarterly[unemployed_k] ), 1000 ), age_quarterly[quarter_end] = q, age_quarterly[age_group] = "15-34" )
+		formatString: 0.00
+		lineageTag: 2569fba8-def0-52b7-bc40-92bb0c505180
+
+	measure 'Rate by Age Latest' = IF ( SELECTEDVALUE ( age_quarterly[age_group] ) IN { "15-34", "35-64", "15-64" }, BLANK (), VAR q = CALCULATE ( MAX ( age_quarterly[quarter_end] ), ALL ( age_quarterly ) ) RETURN CALCULATE ( [Unemployment Rate], age_quarterly[quarter_end] = q ) )
+		formatString: 0.0
+		lineageTag: de30eb61-6820-50e3-8940-3b383f2d9857
+
+	measure 'Absorption by Age Latest' = IF ( SELECTEDVALUE ( age_quarterly[age_group] ) IN { "15-34", "35-64", "15-64" }, BLANK (), VAR q = CALCULATE ( MAX ( age_quarterly[quarter_end] ), ALL ( age_quarterly ) ) RETURN CALCULATE ( [Absorption Rate], age_quarterly[quarter_end] = q ) )
+		formatString: 0.0
+		lineageTag: 05ec6817-b944-5a4f-924e-1f8e96cff814
+
+	column age_group
+		dataType: string
+		lineageTag: e3cd9a9a-5882-5681-8ec9-1ba824107ad3
+		summarizeBy: none
+		sourceColumn: age_group
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+	column quarter_end
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: de6e2f9f-1149-5ac9-8042-c74364ba117f
+		summarizeBy: none
+		sourceColumn: quarter_end
+
+		annotation SummarizationSetBy = User
+
+	column quarter
+		dataType: string
+		lineageTag: 1e207fc6-b48c-5622-bd41-79f4bf2dc871
+		summarizeBy: none
+		sourceColumn: quarter
+		sortByColumn: quarter_end
+
+		annotation SummarizationSetBy = User
+
+	column population_k
+		dataType: double
+		formatString: #,0
+		lineageTag: 9c32c9ee-a3e0-5ad1-b9ea-792125467391
+		summarizeBy: none
+		sourceColumn: population_k
+
+		annotation SummarizationSetBy = User
+
+	column labour_force_k
+		dataType: double
+		formatString: #,0
+		lineageTag: c5c8359a-afe5-569c-8aca-d38dde64cbac
+		summarizeBy: none
+		sourceColumn: labour_force_k
+
+		annotation SummarizationSetBy = User
+
+	column employed_k
+		dataType: double
+		formatString: #,0
+		lineageTag: f9e4a325-3b32-530b-988f-f3b2a4b1a820
+		summarizeBy: none
+		sourceColumn: employed_k
+
+		annotation SummarizationSetBy = User
+
+	column unemployed_k
+		dataType: double
+		formatString: #,0
+		lineageTag: 4343b907-888d-5dca-8cc7-657e1de2fe0c
+		summarizeBy: none
+		sourceColumn: unemployed_k
+
+		annotation SummarizationSetBy = User
+
+	column not_economically_active_k
+		dataType: double
+		formatString: #,0
+		lineageTag: 3cc04939-bf4a-5fe5-b074-65ab5c314729
+		summarizeBy: none
+		sourceColumn: not_economically_active_k
+
+		annotation SummarizationSetBy = User
+
+	column unemployment_rate
+		dataType: double
+		formatString: 0.0
+		lineageTag: b9cd38ca-d21f-5bf3-9669-e11cd8ff213d
+		summarizeBy: none
+		sourceColumn: unemployment_rate
+
+		annotation SummarizationSetBy = User
+
+	column expanded_unemployment_rate
+		dataType: double
+		formatString: 0.0
+		lineageTag: 7510e41e-f211-5cbf-b302-781ef5140b8c
+		summarizeBy: none
+		sourceColumn: expanded_unemployment_rate
+
+		annotation SummarizationSetBy = User
+
+	column absorption_rate
+		dataType: double
+		formatString: 0.0
+		lineageTag: 160a1822-1a7b-5ac4-ae09-d1aaa4f32372
+		summarizeBy: none
+		sourceColumn: absorption_rate
+
+		annotation SummarizationSetBy = User
+
+	column participation_rate
+		dataType: double
+		formatString: 0.0
+		lineageTag: 8b7e1f78-d38a-5a69-9b09-b180ae5a6037
+		summarizeBy: none
+		sourceColumn: participation_rate
+
+		annotation SummarizationSetBy = User
+
+	column is_youth
+		dataType: boolean
+		lineageTag: d1fbfe17-5021-536f-8c48-9e41037e9138
+		summarizeBy: none
+		sourceColumn: is_youth
+
+		annotation SummarizationSetBy = User
+
+	column sort_order
+		dataType: int64
+		lineageTag: 1c94c7d6-994e-546f-a72f-cf4709238585
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+	partition age_quarterly = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/sa-youth-unemployment/main/data/processed/age_quarterly.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"age_group", "quarter_end", "quarter", "population_k", "labour_force_k", "employed_k", "unemployed_k", "not_economically_active_k", "unemployment_rate", "expanded_unemployment_rate", "absorption_rate", "participation_rate", "is_youth", "sort_order"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"age_group", type text}, {"quarter_end", type date}, {"quarter", type text}, {"population_k", type number}, {"labour_force_k", type number}, {"employed_k", type number}, {"unemployed_k", type number}, {"not_economically_active_k", type number}, {"unemployment_rate", type number}, {"expanded_unemployment_rate", type number}, {"absorption_rate", type number}, {"participation_rate", type number}, {"is_youth", type logical}, {"sort_order", Int64.Type}}, "en-US")
+				in
+				    Typed
+

@@ -1,0 +1,138 @@
+table province_quarterly
+	lineageTag: f964de8a-a037-51fa-8f67-2cfff7818bf7
+
+	measure 'Province Rate Latest' = IF ( SELECTEDVALUE ( province_quarterly[area_type] ) = "Province", VAR q = CALCULATE ( MAX ( province_quarterly[quarter_end] ), ALL ( province_quarterly ) ) RETURN CALCULATE ( AVERAGE ( province_quarterly[unemployment_rate] ), province_quarterly[quarter_end] = q ) )
+		formatString: 0.0
+		lineageTag: a264708c-ee49-590f-8bcd-b27a6ab768ad
+
+	measure 'Metro Rate Latest' = IF ( SELECTEDVALUE ( province_quarterly[area_type] ) = "Metro", VAR q = CALCULATE ( MAX ( province_quarterly[quarter_end] ), ALL ( province_quarterly ) ) RETURN CALCULATE ( AVERAGE ( province_quarterly[unemployment_rate] ), province_quarterly[quarter_end] = q ) )
+		formatString: 0.0
+		lineageTag: 0a92e6d5-4340-5dc9-9226-68f49336405d
+
+	column area
+		dataType: string
+		lineageTag: 58c9fb20-10c5-5f16-a079-45652c6cdfb6
+		summarizeBy: none
+		sourceColumn: area
+
+		annotation SummarizationSetBy = User
+
+	column quarter_end
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 7c0bd427-d049-5f2a-9b5c-9794938dda7b
+		summarizeBy: none
+		sourceColumn: quarter_end
+
+		annotation SummarizationSetBy = User
+
+	column quarter
+		dataType: string
+		lineageTag: 004fe4df-a28c-5950-ba84-0bb9bc743db0
+		summarizeBy: none
+		sourceColumn: quarter
+		sortByColumn: quarter_end
+
+		annotation SummarizationSetBy = User
+
+	column population_k
+		dataType: double
+		formatString: #,0
+		lineageTag: a2a78f8b-484f-5e40-adb2-d22ed1cad9a0
+		summarizeBy: none
+		sourceColumn: population_k
+
+		annotation SummarizationSetBy = User
+
+	column labour_force_k
+		dataType: double
+		formatString: #,0
+		lineageTag: 9ed54ecc-eeaa-534e-9b1b-a7ca77ba6a51
+		summarizeBy: none
+		sourceColumn: labour_force_k
+
+		annotation SummarizationSetBy = User
+
+	column employed_k
+		dataType: double
+		formatString: #,0
+		lineageTag: de2c19a6-22ab-526a-a26b-a4c7d608f74c
+		summarizeBy: none
+		sourceColumn: employed_k
+
+		annotation SummarizationSetBy = User
+
+	column unemployed_k
+		dataType: double
+		formatString: #,0
+		lineageTag: e6e50953-2606-50db-821b-499157d161cc
+		summarizeBy: none
+		sourceColumn: unemployed_k
+
+		annotation SummarizationSetBy = User
+
+	column not_economically_active_k
+		dataType: double
+		formatString: #,0
+		lineageTag: a20f517e-4c2b-5946-9112-a495b75c4409
+		summarizeBy: none
+		sourceColumn: not_economically_active_k
+
+		annotation SummarizationSetBy = User
+
+	column unemployment_rate
+		dataType: double
+		formatString: 0.0
+		lineageTag: 2c6ece7c-5893-50f1-8e91-0f52d0c92715
+		summarizeBy: none
+		sourceColumn: unemployment_rate
+
+		annotation SummarizationSetBy = User
+
+	column expanded_unemployment_rate
+		dataType: double
+		formatString: 0.0
+		lineageTag: d2884522-be0c-5d42-9398-9e5c2f943ec0
+		summarizeBy: none
+		sourceColumn: expanded_unemployment_rate
+
+		annotation SummarizationSetBy = User
+
+	column absorption_rate
+		dataType: double
+		formatString: 0.0
+		lineageTag: a8db682a-b420-5c48-8a69-2b1bde3da3c8
+		summarizeBy: none
+		sourceColumn: absorption_rate
+
+		annotation SummarizationSetBy = User
+
+	column participation_rate
+		dataType: double
+		formatString: 0.0
+		lineageTag: f82d1dbb-388f-5114-80c3-c5af3344a539
+		summarizeBy: none
+		sourceColumn: participation_rate
+
+		annotation SummarizationSetBy = User
+
+	column area_type
+		dataType: string
+		lineageTag: 29a5ab39-c221-5d9f-8276-1aab1f653659
+		summarizeBy: none
+		sourceColumn: area_type
+
+		annotation SummarizationSetBy = User
+
+	partition province_quarterly = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/sa-youth-unemployment/main/data/processed/province_quarterly.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"area", "quarter_end", "quarter", "population_k", "labour_force_k", "employed_k", "unemployed_k", "not_economically_active_k", "unemployment_rate", "expanded_unemployment_rate", "absorption_rate", "participation_rate", "area_type"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"area", type text}, {"quarter_end", type date}, {"quarter", type text}, {"population_k", type number}, {"labour_force_k", type number}, {"employed_k", type number}, {"unemployed_k", type number}, {"not_economically_active_k", type number}, {"unemployment_rate", type number}, {"expanded_unemployment_rate", type number}, {"absorption_rate", type number}, {"participation_rate", type number}, {"area_type", type text}}, "en-US")
+				in
+				    Typed
+

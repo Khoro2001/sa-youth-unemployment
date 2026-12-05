@@ -1,0 +1,78 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "barNeetProvince",
+  "position": {
+    "x": 20,
+    "y": 370,
+    "z": 2000,
+    "width": 1240,
+    "height": 330,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "neet_quarterly"
+                    }
+                  },
+                  "Property": "category"
+                }
+              },
+              "queryRef": "neet_quarterly.category",
+              "nativeQueryRef": "category"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "neet_quarterly"
+                    }
+                  },
+                  "Property": "NEET 15-34 by Province"
+                }
+              },
+              "queryRef": "neet_quarterly.NEET 15-34 by Province",
+              "nativeQueryRef": "NEET 15-34 by Province"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Youth (15-34) not in employment, education or training, by province (%)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

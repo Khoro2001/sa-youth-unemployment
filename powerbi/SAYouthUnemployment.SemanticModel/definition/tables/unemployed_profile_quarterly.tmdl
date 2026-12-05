@@ -1,0 +1,94 @@
+table unemployed_profile_quarterly
+	lineageTag: 3c554ae4-ce71-51de-9226-6414a8fa4a37
+
+	measure 'Long-term Share' = AVERAGE ( unemployed_profile_quarterly[long_term_share_pct] )
+		formatString: 0.0
+		lineageTag: 03d8ca4a-a076-5a96-931f-ce846bd337d4
+
+	measure 'New Entrant Share' = AVERAGE ( unemployed_profile_quarterly[new_entrant_share_pct] )
+		formatString: 0.0
+		lineageTag: 706bbc3e-d7a3-5aa6-bc18-afa896966e04
+
+	measure 'Long-term Share Latest' = VAR q = CALCULATE ( MAX ( unemployed_profile_quarterly[quarter_end] ), ALL ( unemployed_profile_quarterly ) ) RETURN CALCULATE ( [Long-term Share], unemployed_profile_quarterly[quarter_end] = q )
+		formatString: 0.0
+		lineageTag: f76835f3-9916-545c-85bc-3fc871ebf1fd
+
+	column quarter_end
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: c38c16e6-8ec6-5282-9050-5dc61421fabb
+		summarizeBy: none
+		sourceColumn: quarter_end
+
+		annotation SummarizationSetBy = User
+
+	column quarter
+		dataType: string
+		lineageTag: 8b65cd31-496f-5fbe-ba47-d1e19a5d0981
+		summarizeBy: none
+		sourceColumn: quarter
+		sortByColumn: quarter_end
+
+		annotation SummarizationSetBy = User
+
+	column job_losers_k
+		dataType: double
+		lineageTag: 82aeea0b-6e10-54f7-91a3-5c10a22d27e6
+		summarizeBy: none
+		sourceColumn: job_losers_k
+
+		annotation SummarizationSetBy = User
+
+	column long_term_unemployed_k
+		dataType: double
+		lineageTag: 6839d83a-f71d-59af-817d-7baecdb4a42c
+		summarizeBy: none
+		sourceColumn: long_term_unemployed_k
+
+		annotation SummarizationSetBy = User
+
+	column new_entrants_k
+		dataType: double
+		lineageTag: 2f515848-6462-5efb-b689-29f4c346eab4
+		summarizeBy: none
+		sourceColumn: new_entrants_k
+
+		annotation SummarizationSetBy = User
+
+	column unemployed_k
+		dataType: double
+		formatString: #,0
+		lineageTag: d5fdb03f-24cf-5ee0-bc45-5444540b343a
+		summarizeBy: none
+		sourceColumn: unemployed_k
+
+		annotation SummarizationSetBy = User
+
+	column long_term_share_pct
+		dataType: double
+		lineageTag: a3f7a0ef-b1fe-59c6-b71d-104f0750d816
+		summarizeBy: none
+		sourceColumn: long_term_share_pct
+
+		annotation SummarizationSetBy = User
+
+	column new_entrant_share_pct
+		dataType: double
+		lineageTag: c48fab89-40c4-57f6-94a4-84cee0f003b8
+		summarizeBy: none
+		sourceColumn: new_entrant_share_pct
+
+		annotation SummarizationSetBy = User
+
+	partition unemployed_profile_quarterly = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/sa-youth-unemployment/main/data/processed/unemployed_profile_quarterly.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"quarter_end", "quarter", "job_losers_k", "long_term_unemployed_k", "new_entrants_k", "unemployed_k", "long_term_share_pct", "new_entrant_share_pct"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"quarter_end", type date}, {"quarter", type text}, {"job_losers_k", type number}, {"long_term_unemployed_k", type number}, {"new_entrants_k", type number}, {"unemployed_k", type number}, {"long_term_share_pct", type number}, {"new_entrant_share_pct", type number}}, "en-US")
+				in
+				    Typed
+

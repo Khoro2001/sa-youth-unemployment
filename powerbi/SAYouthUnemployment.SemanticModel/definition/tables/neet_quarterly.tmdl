@@ -1,0 +1,81 @@
+table neet_quarterly
+	lineageTag: 2d483852-1ee5-5ddd-b744-5572983e26d4
+
+	measure 'NEET 15-34 Latest' = VAR q = CALCULATE ( MAX ( neet_quarterly[quarter_end] ), ALL ( neet_quarterly ) ) RETURN CALCULATE ( AVERAGE ( neet_quarterly[neet_rate] ), neet_quarterly[quarter_end] = q, neet_quarterly[age_band] = "15-34" )
+		formatString: 0.0
+		lineageTag: ac15901c-c8e7-5278-98cb-ea51699bdc88
+
+	measure 'NEET 15-34 by Province' = IF ( SELECTEDVALUE ( neet_quarterly[dimension] ) = "Province", VAR q = CALCULATE ( MAX ( neet_quarterly[quarter_end] ), ALL ( neet_quarterly ) ) RETURN CALCULATE ( AVERAGE ( neet_quarterly[neet_rate] ), neet_quarterly[quarter_end] = q, neet_quarterly[age_band] = "15-34" ) )
+		formatString: 0.0
+		lineageTag: 9df487b0-9820-5805-83a1-d9882a593d93
+
+	measure 'NEET 15-34 by Group' = IF ( SELECTEDVALUE ( neet_quarterly[dimension] ) = "Province", BLANK (), VAR q = CALCULATE ( MAX ( neet_quarterly[quarter_end] ), ALL ( neet_quarterly ) ) RETURN CALCULATE ( AVERAGE ( neet_quarterly[neet_rate] ), neet_quarterly[quarter_end] = q, neet_quarterly[age_band] = "15-34" ) )
+		formatString: 0.0
+		lineageTag: 5319be9d-2c66-59ba-a97e-fd6330b6c66f
+
+	measure 'Youth NEET Latest' = VAR q = CALCULATE ( MAX ( neet_quarterly[quarter_end] ), ALL ( neet_quarterly ) ) RETURN CALCULATE ( AVERAGE ( neet_quarterly[neet_rate] ), neet_quarterly[quarter_end] = q, neet_quarterly[age_band] = "15-34", neet_quarterly[category] = "All youth" )
+		formatString: 0.0
+		lineageTag: 1dde2e18-63a5-52b6-82a0-44f820bd9ed7
+
+	column age_band
+		dataType: string
+		lineageTag: 443e4794-8ae5-54c7-9aac-c214ca30b839
+		summarizeBy: none
+		sourceColumn: age_band
+
+		annotation SummarizationSetBy = User
+
+	column dimension
+		dataType: string
+		lineageTag: 2250aedf-e660-5b34-863d-e5c9d19aefa6
+		summarizeBy: none
+		sourceColumn: dimension
+
+		annotation SummarizationSetBy = User
+
+	column category
+		dataType: string
+		lineageTag: 76ea9b9d-2718-55d2-b33b-c86a90c7cbf0
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = User
+
+	column quarter_end
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 0a04f751-5164-5eec-b804-88b3286d8ba5
+		summarizeBy: none
+		sourceColumn: quarter_end
+
+		annotation SummarizationSetBy = User
+
+	column quarter
+		dataType: string
+		lineageTag: 421cf4ad-cc0a-5fc6-a18d-8def10c3aee9
+		summarizeBy: none
+		sourceColumn: quarter
+		sortByColumn: quarter_end
+
+		annotation SummarizationSetBy = User
+
+	column neet_rate
+		dataType: double
+		lineageTag: 107bc80e-aedf-58b5-95a6-c74f8a08b8ee
+		summarizeBy: none
+		sourceColumn: neet_rate
+
+		annotation SummarizationSetBy = User
+
+	partition neet_quarterly = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/sa-youth-unemployment/main/data/processed/neet_quarterly.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"age_band", "dimension", "category", "quarter_end", "quarter", "neet_rate"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"age_band", type text}, {"dimension", type text}, {"category", type text}, {"quarter_end", type date}, {"quarter", type text}, {"neet_rate", type number}}, "en-US")
+				in
+				    Typed
+

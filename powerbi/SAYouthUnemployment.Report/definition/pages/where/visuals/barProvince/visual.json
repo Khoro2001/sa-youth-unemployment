@@ -1,0 +1,78 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "barProvince",
+  "position": {
+    "x": 20,
+    "y": 20,
+    "z": 0,
+    "width": 610,
+    "height": 330,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "province_quarterly"
+                    }
+                  },
+                  "Property": "area"
+                }
+              },
+              "queryRef": "province_quarterly.area",
+              "nativeQueryRef": "area"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "province_quarterly"
+                    }
+                  },
+                  "Property": "Province Rate Latest"
+                }
+              },
+              "queryRef": "province_quarterly.Province Rate Latest",
+              "nativeQueryRef": "Province Rate Latest"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Unemployment rate by province (%)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

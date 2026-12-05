@@ -1,0 +1,33 @@
+{
+  "quarter": "2026 Q3",
+  "youth_15_34_unemployment_rate": 47.3,
+  "youth_15_34_rate_year_ago": 43.7,
+  "youth_15_34_rate_2008": 32.7,
+  "youth_15_24_unemployment_rate": 63.6,
+  "age_25_34_unemployment_rate": 41.4,
+  "adult_35_64_unemployment_rate": 24.2,
+  "national_unemployment_rate": 33.7,
+  "national_expanded_rate": 44.0,
+  "youth_15_24_expanded_rate": 72.7,
+  "unemployed_youth_15_34_millions": 4.97,
+  "youth_share_of_unemployed_pct": 58.0,
+  "youth_15_24_absorption_rate": 9.8,
+  "neet_15_24_rate": 35.7,
+  "neet_15_34_rate": 44.7,
+  "lowest_province": [
+    "Western Cape",
+    19.4
+  ],
+  "highest_province": [
+    "Eastern Cape",
+    44.3
+  ],
+  "rate_tertiary": 18.6,
+  "rate_secondary_completed": 36.2,
+  "rate_secondary_not_completed": 40.9,
+  "share_unemployed_without_matric_pct": 45.5,
+  "long_term_share_pct": 80.3,
+  "new_entrant_share_pct": 44.3,
+  "refreshed_at_utc": "2026-12-05T12:47:37+00:00",
+  "source_file": "QLFS_trends_2026Q3.xlsx"
+}

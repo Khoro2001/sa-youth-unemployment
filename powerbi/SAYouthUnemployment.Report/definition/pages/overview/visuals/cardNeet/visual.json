@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "cardNeet",
+  "position": {
+    "x": 968,
+    "y": 16,
+    "z": 3000,
+    "width": 292,
+    "height": 80,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "neet_quarterly"
+                    }
+                  },
+                  "Property": "Youth NEET Latest"
+                }
+              },
+              "queryRef": "neet_quarterly.Youth NEET Latest",
+              "nativeQueryRef": "Youth NEET Latest"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Youth NEET (15-34) %'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

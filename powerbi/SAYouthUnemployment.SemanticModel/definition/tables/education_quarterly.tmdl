@@ -1,0 +1,98 @@
+table education_quarterly
+	lineageTag: 695a9170-c458-5646-92da-9467f59b9040
+
+	measure 'Education Rate Latest' = IF ( SELECTEDVALUE ( education_quarterly[education] ) = "Other", BLANK (), VAR q = CALCULATE ( MAX ( education_quarterly[quarter_end] ), ALL ( education_quarterly ) ) RETURN CALCULATE ( AVERAGE ( education_quarterly[unemployment_rate] ), education_quarterly[quarter_end] = q ) )
+		formatString: 0.0
+		lineageTag: 61f20eac-a3e8-5a3b-af24-ab0c52f9d693
+
+	column education
+		dataType: string
+		lineageTag: 74ca3d25-0070-5339-ae7a-4fc5b6f57c5d
+		summarizeBy: none
+		sourceColumn: education
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+	column quarter_end
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 816a0c0e-0d3a-50e5-8852-44963f0e51f9
+		summarizeBy: none
+		sourceColumn: quarter_end
+
+		annotation SummarizationSetBy = User
+
+	column quarter
+		dataType: string
+		lineageTag: 4d3bb844-5d52-5660-91ae-059170e98c11
+		summarizeBy: none
+		sourceColumn: quarter
+		sortByColumn: quarter_end
+
+		annotation SummarizationSetBy = User
+
+	column employed_k
+		dataType: double
+		formatString: #,0
+		lineageTag: aff5b038-ffb7-55ed-80db-e1c106bdb6ca
+		summarizeBy: none
+		sourceColumn: employed_k
+
+		annotation SummarizationSetBy = User
+
+	column not_economically_active_k
+		dataType: double
+		formatString: #,0
+		lineageTag: 7d964b00-ba95-5d81-ad96-85431d7651c5
+		summarizeBy: none
+		sourceColumn: not_economically_active_k
+
+		annotation SummarizationSetBy = User
+
+	column unemployed_k
+		dataType: double
+		formatString: #,0
+		lineageTag: 6edc5c8e-80be-578d-b765-863611cd0fab
+		summarizeBy: none
+		sourceColumn: unemployed_k
+
+		annotation SummarizationSetBy = User
+
+	column unemployment_rate
+		dataType: double
+		formatString: 0.0
+		lineageTag: 48cf0d1b-4dfb-5f4a-b112-235b16a998eb
+		summarizeBy: none
+		sourceColumn: unemployment_rate
+
+		annotation SummarizationSetBy = User
+
+	column share_of_unemployed_pct
+		dataType: double
+		lineageTag: fcc68e7f-8b23-53e9-80ac-3b60c13edfd5
+		summarizeBy: none
+		sourceColumn: share_of_unemployed_pct
+
+		annotation SummarizationSetBy = User
+
+	column sort_order
+		dataType: int64
+		lineageTag: d895c33f-b737-56a5-ae92-ada8cdabff22
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = User
+
+	partition education_quarterly = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/sa-youth-unemployment/main/data/processed/education_quarterly.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"education", "quarter_end", "quarter", "employed_k", "not_economically_active_k", "unemployed_k", "unemployment_rate", "share_of_unemployed_pct", "sort_order"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"education", type text}, {"quarter_end", type date}, {"quarter", type text}, {"employed_k", type number}, {"not_economically_active_k", type number}, {"unemployed_k", type number}, {"unemployment_rate", type number}, {"share_of_unemployed_pct", type number}, {"sort_order", Int64.Type}}, "en-US")
+				in
+				    Typed
+
