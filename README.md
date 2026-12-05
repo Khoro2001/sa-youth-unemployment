@@ -112,6 +112,21 @@ DAX measures use a "latest quarter" pattern (`CALCULATE(MAX(quarter_end), ALL(ta
 
 ---
 
+## Tech stack
+
+| Area | Tools |
+|---|---|
+| Data source | Statistics South Africa Quarterly Labour Force Survey (QLFS) trends workbook |
+| Language | Python 3.12 |
+| Data processing | pandas, openpyxl (parsing print-formatted Excel), requests |
+| Testing | pytest |
+| Automation | GitHub Actions (weekly scheduled check for new releases) |
+| Reporting | Auto-generated Markdown policy briefing |
+| Dashboard | HTML, CSS and JavaScript with Chart.js and PapaParse, hosted on GitHub Pages |
+| BI | Power BI Project (PBIP): TMDL semantic model, PBIR report, DAX measures |
+
+---
+
 ## Repository structure
 
 ```
