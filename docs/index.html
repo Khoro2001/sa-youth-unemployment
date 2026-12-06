@@ -3,9 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com" data-theme>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin data-theme>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&display=swap" data-theme>
 <title>Youth Unemployment in South Africa</title>
 <meta name="description" content="Youth unemployment in South Africa by age, province, education and NEET status, from Stats SA's Quarterly Labour Force Survey.">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script id="chart-theme">if (window.Chart) { Chart.defaults.font.family = "'Work Sans', system-ui, sans-serif"; Chart.defaults.color = "#3C3C3C"; Chart.defaults.borderColor = "rgba(0,0,0,.08)"; }</script>
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 <style>
   :root { --navy:#1F3A5F; --teal:#2A7F8E; --ink:#1F2933; --muted:#607080; --line:#E3E8EE; --bg:#F5F7FA; --red:#D64545; --amber:#E59A00; --green:#2E9E5B; }
@@ -48,6 +52,23 @@
     .big, #pill { flex: none; min-width: auto; }
     .status, #verdict, .verdict { flex-wrap: wrap; }
   }
+</style>
+<style id="theme">
+  :root { --navy:#161616; --ink:#161616; --muted:#5A5A5A; --line:#DCDCD6; --bg:#F1F1EC; --red:#D62839; --amber:#F2A900; }
+  body { font-family:'Work Sans', system-ui, sans-serif; }
+  header { background:#161616; padding:42px 40px 34px; align-items:end; }
+  header h1 { font-family:Anton, Impact, sans-serif; font-weight:400; font-size:clamp(40px, 8vw, 92px); line-height:.92; letter-spacing:.005em; max-width:12ch; color:#F7F7F2; }
+  header p { color:#CFCFC8; font-size:15px; margin-top:14px; max-width:58ch; }
+  header a.btn { background:#FFD23F; color:#161616; border:0; font-weight:700; border-radius:2px; padding:10px 16px; }
+  .hero { border:0; border-left:10px solid var(--red); border-radius:0; font-size:19px; line-height:1.5; background:#fff; padding:24px 26px; }
+  .hero b { color:#161616; background:linear-gradient(transparent 55%, #FFD23F 55% 92%, transparent 92%); }
+  .kpi { border:0; border-radius:0; background:#fff; border-bottom:4px solid #161616; }
+  .kpi .value { font-family:Anton, Impact, sans-serif; font-weight:400; font-size:40px; letter-spacing:.01em; }
+  .card { border:0; border-radius:0; }
+  .card h2 { font-family:Anton, Impact, sans-serif; font-weight:400; font-size:24px; letter-spacing:.01em; color:#161616; }
+  .toggle button { border-radius:2px; }
+  .toggle button.active { background:#161616; border-color:#161616; }
+  @media (max-width:760px) { header { padding:28px 18px 24px; } .hero { font-size:16.5px; padding:18px; } .kpi .value { font-size:32px; } }
 </style>
 </head>
 <body>
